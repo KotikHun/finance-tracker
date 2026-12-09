@@ -4,6 +4,7 @@
 #include <vector>
 #include <fstream>
 #include <sstream>
+#include <iomanip>
 
 struct Transaction {
     std::string type; // "income" or "expense"
@@ -20,8 +21,8 @@ double readPositiveAmount(const std::string& prompt);
 void printHistory( const std::vector<Transaction>& transactions);
 
 void saveTransactions(const std::vector<Transaction>& transactions, const std::string& filename);
-void loadTransactions(std::vector<Transaction>& transactions, double& balanceUSD, double& balanceRUB, const std::string& filename);
-void applyTransactionToBalances( const Transaction& t,double& balanceUSD,double& balanceRUB);
+void loadTransactions(std::vector<Transaction>& transactions, double& totalBalanceUSD, double usdToRubRate, const std::string& filename);
+void applyTransactionToBalance(const Transaction& t, double& totalBalanceUSD, double usdToRubRate);
 
 int main() {
 
@@ -29,10 +30,10 @@ int main() {
     std::vector <Transaction> transactions;
 
     bool isRunning = true;
-    double balanceUSD = 0.0;
-    double balanceRUB = 0.0;
+    double totalBalanceUSD = 0.0;
+    double usdToRubRate = 90.0;
 
-    loadTransactions(transactions, balanceUSD, balanceRUB, filename);
+    loadTransactions(transactions, totalBalanceUSD, usdToRubRate, filename);
 
     while (isRunning) {
         printMenu();
@@ -58,7 +59,7 @@ int main() {
             t.amount = amount;
 
             transactions.push_back(t);
-            applyTransactionToBalances(t, balanceUSD, balanceRUB);
+            applyTransactionToBalance(t, totalBalanceUSD, usdToRubRate);
             saveTransactions(transactions, filename);
 
         } else if (choice == 2) {
@@ -80,19 +81,29 @@ int main() {
             t.amount = amount;
 
             transactions.push_back(t);
-            applyTransactionToBalances(t, balanceUSD, balanceRUB);
+            applyTransactionToBalance(t, totalBalanceUSD, usdToRubRate);
             saveTransactions(transactions, filename);
 
         } else if (choice == 3) {
-            std::cout << "Your balances:" << std::endl;
-            std::cout << "USD: " << balanceUSD << std::endl;
-            std::cout << "RUB: " << balanceRUB << std::endl;
+            double totalBalanceRUB = totalBalanceUSD * usdToRubRate;
+
+            std::cout << std::fixed << std::setprecision(2);
+            std::cout << "Total balances (1 USD = " << usdToRubRate << " RUB):" << std::endl;
+            std::cout << "USD: " << totalBalanceUSD << std::endl;
+            std::cout << "RUB: " << totalBalanceRUB << std::endl;
         } else if (choice == 0) {
             std::cout << "Goodbye!" << std::endl;
             isRunning = false;
         } else if (choice == 4) {
             printHistory(transactions);
-        } else {
+        } else if (choice == 5) {
+            usdToRubRate = readPositiveAmount("Enter new USD to RUB rate: ");
+            totalBalanceUSD = 0.0;
+            for (const Transaction& item : transactions) {
+                applyTransactionToBalance(item, totalBalanceUSD, usdToRubRate);
+            }
+            std::cout << "Exchange rate updated!" << std::endl;
+        }else {
             std::cout << "Unknown option. Try again." << std::endl;
         }
     }
@@ -106,6 +117,7 @@ void printMenu() {
     std::cout << "2. Add expense" << std::endl;
     std::cout << "3. Show balance" << std::endl;
     std::cout << "4. Show history" << std::endl;
+    std::cout << "5. Change exchange rate" << std::endl;
     std::cout << "0. Exit" << std::endl;
 }
 
@@ -174,8 +186,7 @@ void saveTransactions(const std::vector<Transaction>& transactions, const std::s
     }
 }
 
-void loadTransactions(std::vector<Transaction>& transactions, double& balanceUSD,
-               double& balanceRUB,
+void loadTransactions(std::vector<Transaction>& transactions, double& totalBalanceUSD, double usdToRubRate,
                const std::string& filename) {
     std::ifstream file(filename);
     if (!file.is_open()) {
@@ -197,7 +208,7 @@ void loadTransactions(std::vector<Transaction>& transactions, double& balanceUSD
 
         t.amount = std::stod(amountStr);
         transactions.push_back(t);
-        applyTransactionToBalances( t, balanceUSD, balanceRUB);
+        applyTransactionToBalance( t,totalBalanceUSD,usdToRubRate);
     }
 }
 
@@ -213,18 +224,19 @@ std::string readCurrency() {
     }
 }
 
-void applyTransactionToBalances( const Transaction& t,double& balanceUSD,double& balanceRUB) {
-
-    double delta = 0.0;
-    if (t.type == "income") {
-        delta = t.amount;
-    } else {
-        delta = -t.amount;
+void applyTransactionToBalance(const Transaction& t, double& totalBalanceUSD, double usdToRubRate) {
+    // 1. Переводим сумму операции в базовую валюту (USD)
+    double amountInUSD = 0.0;
+    if (t.currency == "USD") {
+        amountInUSD = t.amount;
+    } else if (t.currency == "RUB") {
+        amountInUSD = t.amount / usdToRubRate;
     }
 
-    if (t.currency == "USD") {
-        balanceUSD += delta;
-    } else if (t.currency == "RUB") {
-        balanceRUB += delta;
+    // 2. Прибавляем или вычитаем из единого баланса
+    if (t.type == "income") {
+        totalBalanceUSD += amountInUSD;
+    } else {
+        totalBalanceUSD -= amountInUSD;
     }
 }
