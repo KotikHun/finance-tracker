@@ -3,4 +3,11 @@ project(finance_tracker)
 
 set(CMAKE_CXX_STANDARD 17)
 
-add_executable(finance_tracker main.cpp)
+add_executable(finance_tracker
+        main.cpp
+        src/Transaction.cpp
+        src/Storage.cpp
+        src/ConsoleUI.cpp
+)
+
+target_include_directories(finance_tracker PRIVATE include)
