@@ -2,20 +2,14 @@
 #include <limits>
 #include <iomanip>
 
-#include "Transaction.h"
-#include "Storage.h"
 #include "ConsoleUI.h"
+#include "BudgetManager.h"
 
 int main() {
 
-    const std::string filename = "transactions.csv";
-    std::vector <Transaction> transactions;
+    BudgetManager manager("transactions.csv");
 
     bool isRunning = true;
-    double totalBalanceUSD = 0.0;
-    double usdToRubRate = 90.0;
-
-    loadTransactions(transactions, totalBalanceUSD, usdToRubRate, filename);
 
     while (isRunning) {
         printMenu();
@@ -34,15 +28,7 @@ int main() {
                 category = "Other";
             }
 
-            Transaction t;
-            t.type = "income";
-            t.category = category;
-            t.currency = currency;
-            t.amount = amount;
-
-            transactions.push_back(t);
-            applyTransactionToBalance(t, totalBalanceUSD, usdToRubRate);
-            saveTransactions(transactions, filename);
+            manager.addTransaction("income", category, currency, amount);
 
         } else if (choice == 2) {
             double amount = readPositiveAmount("Your expense: ");
@@ -56,36 +42,24 @@ int main() {
                 category = "Other";
             }
 
-            Transaction t;
-            t.type = "expense";
-            t.category = category;
-            t.currency = currency;
-            t.amount = amount;
-
-            transactions.push_back(t);
-            applyTransactionToBalance(t, totalBalanceUSD, usdToRubRate);
-            saveTransactions(transactions, filename);
+            manager.addTransaction("expense", category, currency, amount);
 
         } else if (choice == 3) {
-            double totalBalanceRUB = totalBalanceUSD * usdToRubRate;
 
             std::cout << std::fixed << std::setprecision(2);
-            std::cout << "Total balances (1 USD = " << usdToRubRate << " RUB):" << std::endl;
-            std::cout << "USD: " << totalBalanceUSD << std::endl;
-            std::cout << "RUB: " << totalBalanceRUB << std::endl;
+            std::cout << "Total balances (1 USD = " << manager.getExchangeRate() << " RUB):" << std::endl;
+            std::cout << "USD: " << manager.getBalanceUSD() << std::endl;
+            std::cout << "RUB: " << manager.getBalanceRUB() << std::endl;
         } else if (choice == 0) {
             std::cout << "Goodbye!" << std::endl;
             isRunning = false;
         } else if (choice == 4) {
-            printHistory(transactions);
+            printHistory(manager.getTransaction());
         } else if (choice == 5) {
-            usdToRubRate = readPositiveAmount("Enter new USD to RUB rate: ");
-            totalBalanceUSD = 0.0;
-            for (const Transaction& item : transactions) {
-                applyTransactionToBalance(item, totalBalanceUSD, usdToRubRate);
-            }
+            double newRate = readPositiveAmount("Enter new USD to RUB rate: ");
+            manager.setExchangeRate( newRate );
             std::cout << "Exchange rate updated!" << std::endl;
-        }else {
+        } else {
             std::cout << "Unknown option. Try again." << std::endl;
         }
     }
