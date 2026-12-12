@@ -8,6 +8,7 @@ add_executable(finance_tracker
         src/Transaction.cpp
         src/Storage.cpp
         src/ConsoleUI.cpp
+        src/BudgetManager.cpp
 )
 
 target_include_directories(finance_tracker PRIVATE include)

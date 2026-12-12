@@ -4,12 +4,6 @@
 
 #include "ConsoleUI.h"
 
-
-
-
-
-
-
 void printMenu() {
     std::cout << std::endl;
     std::cout << "=== Finance Tracker ===" << std::endl;
