@@ -37,3 +37,41 @@ bool initDatabase(const std::string& dbPath) {
     sqlite3_close(db);
     return true;
 }
+
+bool insertTransaction(const std::string& dbPath, const Transaction& t)
+{
+    sqlite3* db = nullptr; //пустой брелок для ключа от базы
+    if (sqlite3_open(dbPath.c_str(), &db) != SQLITE_OK){
+        std::cout << "Open error: " << sqlite3_errmsg(db) << std::endl;
+        if (db != nullptr){
+            sqlite3_close(db);
+        }
+        return false;
+    }
+
+    const char* sql = "INSERT INTO transactions (type, category, currency, amount) VALUES (?, ?, ?, ?)";
+    sqlite3_stmt* stmt = nullptr; //указатель на будущий заполняемый бланк
+
+    if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) {
+        std::cout << "Prepare error: " << sqlite3_errmsg(db) << std::endl;
+        sqlite3_close(db);
+        return false;
+    }
+
+    sqlite3_bind_text(stmt, 1, t.type.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 2, t.category.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 3, t.currency.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_double(stmt, 4, t.amount);
+
+    if (sqlite3_step(stmt) != SQLITE_DONE) {
+        std::cout << "Insert error: " << sqlite3_errmsg(db) << std::endl;
+        sqlite3_finalize(stmt); // выкидываем бланк
+        sqlite3_close(db); // закрываем базу
+        return false;
+    }
+
+    sqlite3_finalize(stmt); // выкидываем бланк
+    sqlite3_close(db); // закрываем базу
+
+    return true;
+}
