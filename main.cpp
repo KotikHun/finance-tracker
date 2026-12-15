@@ -13,7 +13,7 @@ int main() {
         return 1;
     }
 
-    BudgetManager manager("transactions.csv");
+    BudgetManager manager("finance.db");
 
     bool isRunning = true;
 

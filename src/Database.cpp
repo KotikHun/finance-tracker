@@ -75,3 +75,43 @@ bool insertTransaction(const std::string& dbPath, const Transaction& t)
 
     return true;
 }
+
+bool loadTransactionsFromDb(const std::string& dbPath, std::vector<Transaction>& transactions, double& totalBalanceUSD, double usdToRubRate) {
+    sqlite3* db = nullptr;
+
+    if (sqlite3_open(dbPath.c_str(), &db ) != SQLITE_OK) {
+        std::cout << sqlite3_errmsg(db);
+        if (db != nullptr) {
+            sqlite3_close(db);
+        }
+        return false;
+    }
+    const char* sql = "SELECT type, category, currency, amount FROM transactions ORDER BY id ASC";
+    sqlite3_stmt* stmt = nullptr;
+
+    if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) {
+        std::cout << "Prepare error: " << sqlite3_errmsg(db) << std::endl;
+        sqlite3_close(db);
+        return false;
+    }
+
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+        Transaction t;
+        const unsigned char* types = sqlite3_column_text(stmt, 0);
+        t.type = types ? reinterpret_cast<const char*>(types) : "";
+        const unsigned char* categories = sqlite3_column_text(stmt, 1);
+        t.category = categories ? reinterpret_cast<const char*>(categories) : "";
+        const unsigned char* currencies = sqlite3_column_text(stmt, 2);
+        t.currency = currencies ? reinterpret_cast<const char*>(currencies) : "";
+        t.amount = sqlite3_column_double(stmt, 3);
+
+        transactions.push_back(t);
+
+        applyTransactionToBalance(t, totalBalanceUSD, usdToRubRate);
+    }
+
+    sqlite3_finalize(stmt); // выкидываем бланк
+    sqlite3_close(db); // закрываем базу
+
+    return true;
+}
