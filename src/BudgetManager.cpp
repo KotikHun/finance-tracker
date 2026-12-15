@@ -1,9 +1,9 @@
 #include "BudgetManager.h"
-#include "Storage.h"
+#include "Database.h"
 
 
 BudgetManager::BudgetManager(const std::string& filename) : filename_(filename) {
-    loadTransactions( transaction_, totalBalanceUSD_, usdToRubRate_, filename_);
+    loadTransactionsFromDb(filename_, transaction_, totalBalanceUSD_, usdToRubRate_);
 }
 
 void BudgetManager::addTransaction(const std::string& type,
@@ -18,7 +18,8 @@ void BudgetManager::addTransaction(const std::string& type,
 
     transaction_.push_back(t);
     applyTransactionToBalance(t, totalBalanceUSD_, usdToRubRate_);
-    saveTransactions(transaction_, filename_);
+
+    insertTransaction(filename_, t);
 }
 
 void BudgetManager::setExchangeRate(double newRate) {

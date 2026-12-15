@@ -9,6 +9,9 @@ add_executable(finance_tracker
         src/Storage.cpp
         src/ConsoleUI.cpp
         src/BudgetManager.cpp
+        src/Database.cpp
+
+        third_party/sqlite/sqlite3.c
 )
 
-target_include_directories(finance_tracker PRIVATE include)
+target_include_directories(finance_tracker PRIVATE include third_party/sqlite)

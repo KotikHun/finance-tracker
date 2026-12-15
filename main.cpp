@@ -4,10 +4,16 @@
 
 #include "ConsoleUI.h"
 #include "BudgetManager.h"
+#include "Database.h"
 
 int main() {
 
-    BudgetManager manager("transactions.csv");
+    initDatabase("finance.db");
+    if (!initDatabase("finance.db")) {
+        return 1;
+    }
+
+    BudgetManager manager("finance.db");
 
     bool isRunning = true;
 
