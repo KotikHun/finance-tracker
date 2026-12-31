@@ -12,6 +12,7 @@ void printMenu() {
     std::cout << "3. Show balance" << std::endl;
     std::cout << "4. Show history" << std::endl;
     std::cout << "5. Change exchange rate" << std::endl;
+    std::cout << "6. Show expense summary" << std::endl;
     std::cout << "0. Exit" << std::endl;
 }
 
@@ -79,6 +80,21 @@ std::string readCurrency() {
             return currency;
         }
         std::cout << "Invalid currency! Please enter USD or RUB." << std::endl;
+    }
+}
+
+void printExpenseSummary(const std::vector<CategorySummary>& summary) {
+    if (summary.empty()) {
+        std::cout << "No expenses yet." << std::endl;
+        return;
+    } else {
+        std::cout << "=== Expense Summary ===" << std::endl;
+        std::cout << std::fixed << std::setprecision(2);
+
+        for (const CategorySummary& item : summary) {
+            std::cout << "[" << item.category << "] " << item.total
+          << " " << item.currency << std::endl;
+        }
     }
 }
 

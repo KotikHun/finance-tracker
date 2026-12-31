@@ -45,3 +45,7 @@ double BudgetManager::getExchangeRate() const{
 const std::vector<Transaction>& BudgetManager::getTransaction() const{
     return transaction_;
 }
+
+[[nodiscard]] std::vector<CategorySummary> BudgetManager::getExpenseSummary() const {
+    return getExpenseSummaryByCategory(filename_);
+}
