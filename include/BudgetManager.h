@@ -23,4 +23,5 @@ public:
     double getExchangeRate() const;
     const std::vector<Transaction>& getTransaction() const;
 
+    [[nodiscard]] std::vector<CategorySummary> getExpenseSummary() const;
 };

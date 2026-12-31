@@ -9,4 +9,10 @@ struct Transaction {
     double amount = 0.0; // sum transaction
 };
 
+struct CategorySummary {
+    std::string category;
+    std::string currency;
+    double total = 0.0;
+};
+
 void applyTransactionToBalance(const Transaction& t, double& totalBalanceUSD, double usdToRubRate);

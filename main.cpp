@@ -65,6 +65,8 @@ int main() {
             double newRate = readPositiveAmount("Enter new USD to RUB rate: ");
             manager.setExchangeRate( newRate );
             std::cout << "Exchange rate updated!" << std::endl;
+        } else if (choice == 6) {
+            printExpenseSummary(manager.getExpenseSummary());
         } else {
             std::cout << "Unknown option. Try again." << std::endl;
         }
